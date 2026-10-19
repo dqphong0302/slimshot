@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import { optimizeImage, LIMITS } from './optimize.js';
 
 // DOM elements
@@ -149,12 +148,13 @@ function acceptFiles(files) {
 function addItem(file) {
   const el = document.createElement('div');
   el.className = 'cs-item-card working';
+  // Khung tĩnh: không nội suy dữ liệu người dùng. Tên file và dung lượng gán ở dưới.
   el.innerHTML = `
     <img class="cs-item-thumb" alt="Thumbnail" />
     <div class="cs-item-meta">
-      <div class="cs-item-name">${file.name}</div>
+      <div class="cs-item-name"></div>
       <div class="cs-item-szline">
-        <span class="cs-sz-orig">${fmtBytes(file.size)}</span>
+        <span class="cs-sz-orig"></span>
         <span class="cs-sz-arrow">→</span>
         <span class="cs-sz-proc"><span class="cs-spin"></span> Đang nén...</span>
       </div>
@@ -172,6 +172,9 @@ function addItem(file) {
       </button>
     </div>
   `;
+
+  el.querySelector('.cs-item-name').textContent = file.name;
+  el.querySelector('.cs-sz-orig').textContent = fmtBytes(file.size);
 
   results.appendChild(el);
 
@@ -237,7 +240,11 @@ async function processItem(it) {
     proc.innerHTML = html;
   } catch (err) {
     console.error('Compression error:', err);
-    proc.innerHTML = `<span class="cs-err-text">Lỗi: ${err.message || 'Xử lý thất bại'}</span>`;
+    // err.message có thể chứa tên file người dùng → không nội suy vào innerHTML.
+    const span = document.createElement('span');
+    span.className = 'cs-err-text';
+    span.textContent = `Lỗi: ${err.message || 'Xử lý thất bại'}`;
+    proc.replaceChildren(span);
   } finally {
     it.el.classList.remove('working');
   }
@@ -290,6 +297,8 @@ dlAllBtn.addEventListener('click', async () => {
   dlAllBtn.innerHTML = `<span class="cs-spin"></span> Đang nén file .zip...`;
 
   try {
+    // JSZip (~100 KB) chỉ tải khi người dùng thực sự tải .zip.
+    const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
     const usedNames = {};
 
@@ -333,7 +342,15 @@ function openCompare(it) {
 
   cmpBase.src = it.baseUrl;
   cmpAfter.src = it.url;
-  cmpSub.innerHTML = `<b>${it.file.name}</b> · Gốc: <b>${fmtBytes(it.result.origSize)}</b> (${it.result.origW}×${it.result.origH}) → Đã nén: <b>${fmtBytes(it.result.newSize)}</b> (${it.result.w}×${it.result.h})`;
+  // Tên file do người dùng đặt → dựng bằng textContent, không nội suy vào innerHTML.
+  cmpSub.textContent = '';
+  const nameEl = document.createElement('b');
+  nameEl.textContent = it.file.name;
+  const origEl = document.createElement('b');
+  origEl.textContent = fmtBytes(it.result.origSize);
+  const newEl = document.createElement('b');
+  newEl.textContent = fmtBytes(it.result.newSize);
+  cmpSub.append(nameEl, ' · Gốc: ', origEl, ` (${it.result.origW}×${it.result.origH}) → Đã nén: `, newEl, ` (${it.result.w}×${it.result.h})`);
 
   modal.classList.add('show');
   setSliderPosition(50);

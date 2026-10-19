@@ -65,7 +65,7 @@ Hình ảnh thường chiếm phần lớn dung lượng trên website và các 
 - **Image Processing**: HTML5 Canvas API, `createImageBitmap`, Bicubic Resampling
 - **Zip Packaging**: [JSZip](https://stuk.github.io/jszip/)
 - **UI Framework**: PhongDang UI Design System (PDUI v1.6.0)
-- **Deployment Target**: Cloudflare Pages / Workers Static Assets
+- **Deployment Target**: Hono + Cloudflare Workers Static Assets
 
 ---
 
@@ -73,7 +73,7 @@ Hình ảnh thường chiếm phần lớn dung lượng trên website và các 
 
 ### Yêu cầu môi trường:
 - Node.js >= 18.0.0
-- npm hoặc pnpm
+- pnpm 11.0.9
 
 ### Các bước thực hiện:
 
@@ -82,16 +82,16 @@ Hình ảnh thường chiếm phần lớn dung lượng trên website và các 
 cd SlimShot
 
 # 2. Cài đặt dependencies
-npm install
+pnpm install
 
 # 3. Khởi chạy dev server
-npm run dev
+pnpm dev
 
 # 4. Đóng gói bản phát hành production
-npm run build
+pnpm build
 
 # 5. Xem trước bản build production
-npm run preview
+pnpm preview
 ```
 
 ---
@@ -103,3 +103,21 @@ npm run preview
 - **Website**: [phongdang.io.vn](https://phongdang.io.vn) • [classtools.vn](https://classtools.vn)
 - **Email**: `dqphong@ump.edu.vn` • `dqphong0302@gmail.com`
 - **Giấy phép**: Phát hành theo giấy phép [MIT License](LICENSE).
+
+
+## Hono trên Cloudflare Workers
+
+Worker HTTP dùng Hono tại `worker/index.mjs`. File tĩnh được Cloudflare phục vụ
+trực tiếp; chỉ đường dẫn động mới chạy Worker. Mỗi project deploy độc lập.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build
+pnpm dev:worker     # thử Worker và assets trên máy
+pnpm check:worker   # bundle thử, không publish
+pnpm run deploy         # Wrangler tự build một lần trước khi deploy
+```
+
+Health của Worker: `/api/health`. Giữ `pnpm dev` cho workflow frontend hiện có.
+Cấu hình domains và bindings nằm trong `wrangler.jsonc`; secrets dùng
+`pnpm exec wrangler secret put TEN_SECRET`, không đưa vào file assets.

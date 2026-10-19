@@ -8,13 +8,20 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && wrangler deploy"
+    "deploy": "wrangler deploy",
+    "dev:worker": "wrangler dev",
+    "check:worker": "wrangler deploy --dry-run --outdir .wrangler/dry-run"
   },
   "devDependencies": {
     "vite": "^8.2.2",
-    "wrangler": "^4.127.1"
+    "wrangler": "^4.151.1"
   },
   "dependencies": {
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "hono": "^4.13.13"
+  },
+  "packageManager": "pnpm@11.0.9",
+  "engines": {
+    "node": ">=22.12.0"
   }
 }
